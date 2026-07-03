@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Tejendra Patil — Senior Software Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --bg:#050505;--bg2:#0c0c0c;--surface:#111;--surface2:#1a1a1a;--border:#222;--border2:#2a2a2a;
+  --text:#f0f0f0;--text2:#999;--text3:#555;
+  --accent:#10b981;--accent2:#34d399;--accent-dim:#064e3b;--accent-glow:rgba(16,185,129,.15);
+  --serif:'Instrument Serif',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--mono:'Space Mono',monospace;
+}
+html:not(.dark){
+  --bg:#fafaf9;--bg2:#f5f5f4;--surface:#fff;--surface2:#f5f5f4;--border:#e7e5e4;--border2:#d6d3d1;
+  --text:#0c0a09;--text2:#57534e;--text3:#a8a29e;
+  --accent:#059669;--accent2:#10b981;--accent-dim:#d1fae5;--accent-glow:rgba(5,150,105,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+::selection{background:var(--accent);color:#fff}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);overflow-x:hidden;transition:background .6s,color .6s}
+a{color:inherit;text-decoration:none}
+
+/* ---- Animated orbs ---- */
+.orb-wrap{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.5;transition:opacity .6s}
+html:not(.dark) .orb-wrap{opacity:.3}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);animation:drift 20s ease-in-out infinite alternate}
+.orb-1{width:600px;height:600px;background:radial-gradient(circle,var(--accent) 0%,transparent 70%);top:-200px;right:-100px;animation-delay:0s}
+.orb-2{width:500px;height:500px;background:radial-gradient(circle,#6366f1 0%,transparent 70%);bottom:-200px;left:-150px;animation-delay:-7s}
+.orb-3{width:350px;height:350px;background:radial-gradient(circle,#f59e0b 0%,transparent 70%);top:50%;left:50%;animation-delay:-14s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}25%{transform:translate(60px,-40px) scale(1.1)}50%{transform:translate(-30px,50px) scale(.95)}75%{transform:translate(40px,30px) scale(1.05)}100%{transform:translate(-50px,-20px) scale(1)}}
+
+/* ---- Scroll progress ---- */
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:200;width:0}
+
+/* ---- Nav ---- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:transform .4s cubic-bezier(.4,0,.2,1),background .6s}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;transition:border-color .4s}
+.nav.scrolled .nav-inner{border-color:var(--border)}
+.nav.scrolled{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav-name{font-family:var(--serif);font-size:1.25rem;font-style:italic;letter-spacing:-.02em}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-links a{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);transition:color .3s}
+.nav-links a:hover,.nav-links a.on{color:var(--accent)}
+.theme-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s}
+.theme-btn:hover{border-color:var(--accent);background:var(--accent-glow)}
+.theme-btn svg{width:16px;height:16px;color:var(--text2);transition:color .3s}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
+.burger span{display:block;width:20px;height:1.5px;background:var(--text2);transition:all .3s}
+@media(max-width:768px){.nav-links{display:none}.burger{display:flex}}
+
+/* ---- Mobile menu ---- */
+.mob-menu{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;opacity:0;pointer-events:none;transition:opacity .4s}
+.mob-menu.open{opacity:1;pointer-events:all}
+.mob-menu a{font-family:var(--serif);font-size:2rem;font-style:italic;color:var(--text);transition:color .3s}
+.mob-menu a:hover{color:var(--accent)}
+
+/* ---- Hero ---- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:6rem 2rem 4rem;position:relative;z-index:1}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+@media(max-width:900px){.hero-inner{grid-template-columns:1fr;gap:2rem;text-align:center}}
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;opacity:0}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:var(--serif);font-size:clamp(3rem,7vw,5.5rem);font-weight:400;line-height:1.05;letter-spacing:-.03em;margin-bottom:1.5rem;opacity:0}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero-desc{font-size:1.05rem;color:var(--text2);line-height:1.7;max-width:480px;margin-bottom:2.5rem;opacity:0}
+@media(max-width:900px){.hero-desc{max-width:100%;margin-left:auto;margin-right:auto}}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;opacity:0}
+@media(max-width:900px){.hero-ctas{justify-content:center}}
+.btn-primary{padding:.85rem 2rem;background:var(--accent);color:#fff;font-weight:600;font-size:.85rem;border-radius:10px;border:none;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 30px var(--accent-glow)}
+.btn-ghost{padding:.85rem 2rem;background:transparent;color:var(--text);font-weight:500;font-size:.85rem;border-radius:10px;border:1px solid var(--border);cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+
+/* Hero right — stats + tech */
+.hero-right{opacity:0}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;transition:all .4s}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.stat-num{font-family:var(--serif);font-size:2rem;font-style:italic;color:var(--accent);line-height:1}
+.stat-label{font-size:.75rem;color:var(--text3);margin-top:.35rem;letter-spacing:.02em}
+.tech-cloud{display:flex;flex-wrap:wrap;gap:.5rem}
+.tech-pill{font-family:var(--mono);font-size:.65rem;padding:.4rem .75rem;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--text2);transition:all .3s;cursor:default;letter-spacing:.02em}
+.tech-pill:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);transform:scale(1.05)}
+
+/* ---- Section shared ---- */
+.section{padding:7rem 2rem;position:relative;z-index:1}
+.section-label{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem}
+.section-title{font-family:var(--serif);font-size:clamp(2rem,4vw,3rem);font-style:italic;letter-spacing:-.02em;margin-bottom:3rem}
+.container{max-width:1200px;margin:0 auto}
+
+/* ---- Expertise bento ---- */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.bento{grid-template-columns:1fr}}
+.bento-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;transition:all .5s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.bento-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);opacity:0;transition:opacity .4s}
+.bento-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 20px 60px -20px var(--accent-glow)}
+.bento-card:hover::before{opacity:1}
+.bento-icon{width:40px;height:40px;border-radius:10px;background:var(--accent-glow);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;transition:all .3s}
+.bento-card:hover .bento-icon{background:var(--accent);border-color:var(--accent)}
+.bento-card:hover .bento-icon svg{color:#fff}
+.bento-icon svg{width:18px;height:18px;color:var(--accent);transition:color .3s}
+.bento-card h3{font-size:1rem;font-weight:600;margin-bottom:.5rem}
+.bento-card p{font-size:.85rem;color:var(--text2);line-height:1.65}
+
+/* ---- Experience ---- */
+.timeline{position:relative}
+.tl-item{display:grid;grid-template-columns:200px 1fr;gap:3rem;padding-bottom:3rem;position:relative}
+@media(max-width:768px){.tl-item{grid-template-columns:1fr;gap:.75rem}}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:199px;top:0;bottom:0;width:1px;background:var(--border)}
+@media(max-width:768px){.tl-item:not(:last-child)::after{display:none}}
+.tl-meta{text-align:right;padding-top:.25rem}
+@media(max-width:768px){.tl-meta{text-align:left}}
+.tl-date{font-family:var(--mono);font-size:.7rem;color:var(--text3);letter-spacing:.04em}
+.tl-company{font-family:var(--serif);font-size:1.1rem;font-style:italic;color:var(--accent);margin-top:.25rem}
+.tl-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;transition:all .4s;cursor:pointer}
+.tl-card:hover{border-color:var(--accent);box-shadow:0 12px 40px -15px var(--accent-glow)}
+.tl-role{font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+.tl-summary{font-size:.88rem;color:var(--text2);line-height:1.6;margin-bottom:1rem}
+.tl-toggle{font-family:var(--mono);font-size:.7rem;color:var(--accent);cursor:pointer;display:flex;align-items:center;gap:.35rem;letter-spacing:.04em;user-select:none}
+.tl-toggle svg{transition:transform .3s}
+.tl-detail{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1)}
+.tl-detail.open{max-height:400px}
+.tl-detail-inner{padding-top:1rem}
+.tl-detail li{font-size:.85rem;color:var(--text2);line-height:1.6;padding:.3rem 0;padding-left:1rem;position:relative}
+.tl-detail li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:.75rem}
+
+/* ---- Projects ---- */
+.proj-grid{display:grid;gap:1.5rem}
+.proj-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2.5rem;transition:all .5s;overflow:hidden;position:relative}
+.proj-card::after{content:'';position:absolute;top:0;right:0;width:200px;height:200px;background:radial-gradient(circle,var(--accent-glow) 0%,transparent 70%);opacity:0;transition:opacity .5s;pointer-events:none}
+.proj-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 25px 60px -20px var(--accent-glow)}
+.proj-card:hover::after{opacity:1}
+.proj-head{display:flex;align-items:start;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.proj-title{font-family:var(--serif);font-size:1.6rem;font-style:italic;letter-spacing:-.01em}
+.proj-role-badge{font-family:var(--mono);font-size:.65rem;padding:.35rem .75rem;border-radius:6px;background:var(--accent-glow);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);white-space:nowrap;letter-spacing:.04em}
+.proj-desc{font-size:.9rem;color:var(--text2);line-height:1.7;margin-bottom:1.5rem}
+.proj-tech{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.5rem}
+.proj-tech span{font-family:var(--mono);font-size:.6rem;padding:.3rem .6rem;border-radius:5px;background:var(--surface2);border:1px solid var(--border);color:var(--text3);letter-spacing:.02em}
+.proj-resp-title{font-family:var(--mono);font-size:.7rem;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem}
+.proj-resp{list-style:none}
+.proj-resp li{font-size:.85rem;color:var(--text2);line-height:1.65;padding:.35rem 0 .35rem 1.25rem;position:relative}
+.proj-resp li::before{content:'';position:absolute;left:0;top:.75rem;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.5}
+
+/* ---- Education ---- */
+.edu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+@media(max-width:700px){.edu-grid{grid-template-columns:1fr}}
+.edu-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.75rem;transition:all .4s;text-align:center}
+.edu-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+.edu-year{font-family:var(--mono);font-size:.7rem;color:var(--accent);margin-bottom:.5rem;letter-spacing:.06em}
+.edu-deg{font-size:1rem;font-weight:600;margin-bottom:.25rem}
+.edu-school{font-size:.85rem;color:var(--text2)}
+.edu-pct{font-family:var(--mono);font-size:.75rem;color:var(--text3);margin-top:.5rem}
+
+/* ---- Contact ---- */
+.contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+@media(max-width:768px){.contact-wrap{grid-template-columns:1fr}}
+.contact-info h3{font-family:var(--serif);font-size:2rem;font-style:italic;margin-bottom:1rem;letter-spacing:-.01em}
+.contact-info p{font-size:.95rem;color:var(--text2);line-height:1.7;margin-bottom:2rem}
+.contact-link{display:flex;align-items:center;gap:.75rem;padding:.75rem 0;color:var(--text2);font-size:.88rem;transition:color .3s;border-bottom:1px solid var(--border)}
+.contact-link:hover{color:var(--accent)}
+.contact-link svg{width:18px;height:18px;color:var(--accent);flex-shrink:0}
+.contact-form{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2.5rem}
+.form-group{margin-bottom:1.25rem}
+.form-group label{display:block;font-family:var(--mono);font-size:.7rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.5rem}
+.form-group input,.form-group textarea{width:100%;padding:.85rem 1rem;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:.88rem;transition:all .3s;outline:none;resize:none}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.form-group input::placeholder,.form-group textarea::placeholder{color:var(--text3)}
+.form-submit{width:100%;padding:.9rem;background:var(--accent);color:#fff;font-weight:600;font-size:.85rem;border:none;border-radius:10px;cursor:pointer;transition:all .3s;font-family:var(--sans)}
+.form-submit:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 8px 25px var(--accent-glow)}
+
+/* ---- Footer ---- */
+.footer{border-top:1px solid var(--border);padding:2.5rem 2rem;text-align:center}
+.footer p{font-size:.75rem;color:var(--text3);letter-spacing:.04em}
+
+/* ---- Utility ---- */
+.reveal{opacity:0;transform:translateY(30px)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- Orbs -->
+<div class="orb-wrap"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+
+<!-- Scroll progress -->
+<div id="progress"></div>
+
+<!-- Nav -->
+<nav class="nav" id="nav">
+<div class="nav-inner">
+  <a href="#hero" class="nav-name">Tejendra Patil</a>
+  <div class="nav-links">
+    <a href="#expertise">Expertise</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+    <div class="theme-btn" id="themeBtn" role="button" tabindex="0" aria-label="Toggle theme">
+      <svg class="sun" style="display:none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <svg class="moon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+    </div>
+  </div>
+  <div class="burger" id="burger"><span></span><span></span><span></span></div>
+</div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#expertise" class="mob-link">Expertise</a>
+  <a href="#experience" class="mob-link">Experience</a>
+  <a href="#projects" class="mob-link">Projects</a>
+  <a href="#contact" class="mob-link">Contact</a>
+</div>
+
+<!-- ====== HERO ====== -->
+<section class="hero" id="hero">
+<div class="hero-inner">
+  <div>
+    <div class="hero-tag"><span class="dot"></span> Available for opportunities</div>
+    <h1>Building <em>scalable</em> software that matters</h1>
+    <p class="hero-desc">6.5+ years crafting robust full-stack solutions with C#/.NET and Angular — translating complex business requirements into clean, production-ready architecture across healthcare, education, and enterprise domains.</p>
+    <div class="hero-ctas">
+      <a href="#contact" class="btn-primary">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Get in Touch
+      </a>
+      <a href="https://www.linkedin.com/in/tejendra-patil" target="_blank" rel="noopener" class="btn-ghost">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">6.5+</div><div class="stat-label">Years Experience</div></div>
+      <div class="stat-card"><div class="stat-num">5</div><div class="stat-label">Major Projects</div></div>
+      <div class="stat-card"><div class="stat-num">4</div><div class="stat-label">Companies</div></div>
+      <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Industry Domains</div></div>
+    </div>
+    <div class="tech-cloud">
+      <span class="tech-pill">C#</span>
+      <span class="tech-pill">.NET Core</span>
+      <span class="tech-pill">Angular 18</span>
+      <span class="tech-pill">TypeScript</span>
+      <span class="tech-pill">SQL Server</span>
+      <span class="tech-pill">Web API</span>
+      <span class="tech-pill">Entity Framework</span>
+      <span class="tech-pill">ASP.NET MVC</span>
+      <span class="tech-pill">LINQ</span>
+      <span class="tech-pill">JavaScript</span>
+      <span class="tech-pill">jQuery</span>
+      <span class="tech-pill">HTML5/CSS3</span>
+      <span class="tech-pill">Bootstrap</span>
+      <span class="tech-pill">Azure DevOps</span>
+      <span class="tech-pill">Git</span>
+      <span class="tech-pill">GitHub Copilot</span>
+      <span class="tech-pill">SOLID Principles</span>
+      <span class="tech-pill">Postman</span>
+      <span class="tech-pill">Swagger UI</span>
+      <span class="tech-pill">Fiddler</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ====== EXPERTISE ====== -->
+<section class="section" id="expertise">
+<div class="container">
+  <div class="reveal"><p class="section-label">What I Do</p><h2 class="section-title">Core Expertise</h2></div>
+  <div class="bento">
+    <div class="bento-card reveal">
+      <div class="bento-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <h3>Architecture & Design Patterns</h3>
+      <p>Deep foundation in OOP, SOLID principles, and design patterns — building software that's scalable, testable, and maintainable from day one.</p>
+    </div>
+    <div class="bento-card reveal">
+      <div class="bento-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+      <h3>Full-Stack Development</h3>
+      <p>End-to-end delivery across Angular front-ends, .NET Core/ASP.NET MVC backends, Web APIs, Entity Framework, and SQL Server databases.</p>
+    </div>
+    <div class="bento-card reveal">
+      <div class="bento-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+      <h3>UI/UX Engineering</h3>
+      <p>Responsive, cross-browser compatible interfaces from scratch using HTML5, CSS3, Bootstrap, and Angular's component-driven architecture.</p>
+    </div>
+    <div class="bento-card reveal">
+      <div class="bento-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+      <h3>Database Engineering</h3>
+      <p>Schema design, normalization, complex stored procedures, functions, views, and LINQ-driven data access layers optimized for performance.</p>
+    </div>
+    <div class="bento-card reveal">
+      <div class="bento-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      <h3>AI-Augmented Development</h3>
+      <p>Leveraging GitHub Copilot for rapid prototyping, intelligent code refactoring, and accelerated unit testing to boost development velocity.</p>
+    </div>
+    <div class="bento-card reveal">
+      <div class="bento-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <h3>Agile & DevOps Leadership</h3>
+      <p>Facilitating Scrum ceremonies, sprint planning, effort estimation, and managing workflows via Azure DevOps Boards and Git branching strategies.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ====== EXPERIENCE ====== -->
+<section class="section" id="experience" style="background:var(--bg2)">
+<div class="container">
+  <div class="reveal"><p class="section-label">Career Path</p><h2 class="section-title">Professional Experience</h2></div>
+  <div class="timeline">
+
+    <!-- Tietoevry -->
+    <div class="tl-item reveal">
+      <div class="tl-meta">
+        <div class="tl-date">Feb 2024 — Nov 2025</div>
+        <div class="tl-company">Tietoevry India</div>
+      </div>
+      <div class="tl-card" onclick="toggleDetail(this)">
+        <div class="tl-role">Senior Software Engineer</div>
+        <div class="tl-summary">Driving development efficiency by integrating AI-driven tools like GitHub Copilot for rapid prototyping, code refactoring, and comprehensive unit testing. Leading technical contributions within Agile Scrum ceremonies to translate complex business requirements into scalable, production-ready software.</div>
+        <div class="tl-toggle"><span>Details</span><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="tl-detail">
+          <ul class="tl-detail-inner">
+            <li>Driving development efficiency by integrating AI-driven tools like GitHub Copilot for rapid prototyping, code refactoring, and comprehensive unit testing</li>
+            <li>Leading technical contributions within Agile Scrum ceremonies to translate complex business requirements into scalable, production-ready software</li>
+            <li>Executing deep-dive code analysis and peer reviews to uphold high standards of code quality and strict adherence to SOLID principles</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cybage -->
+    <div class="tl-item reveal">
+      <div class="tl-meta">
+        <div class="tl-date">Aug 2022 — May 2023</div>
+        <div class="tl-company">Cybage Software</div>
+      </div>
+      <div class="tl-card" onclick="toggleDetail(this)">
+        <div class="tl-role">Senior Software Engineer</div>
+        <div class="tl-summary">Modernized legacy web components using JavaScript, jQuery, and Ajax to significantly improve user engagement and application interactivity. Managed sprint progress and task lifecycle through Azure DevOps.</div>
+        <div class="tl-toggle"><span>Details</span><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="tl-detail">
+          <ul class="tl-detail-inner">
+            <li>Modernized legacy web components using JavaScript, jQuery, and Ajax to significantly improve user engagement and application interactivity</li>
+            <li>Managed the end-to-end task lifecycle and sprint progress through Azure DevOps, ensuring transparent communication and timely delivery</li>
+            <li>Authored comprehensive technical documentation and system architecture diagrams to facilitate smooth knowledge transfer and team alignment</li>
+            <li>Leveraged strong analytical skills to debug and resolve critical production issues, effectively reducing system downtime and improving reliability</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- CitiusTech -->
+    <div class="tl-item reveal">
+      <div class="tl-meta">
+        <div class="tl-date">Apr 2021 — Jul 2022</div>
+        <div class="tl-company">CitiusTech Healthcare</div>
+      </div>
+      <div class="tl-card" onclick="toggleDetail(this)">
+        <div class="tl-role">Senior Software Engineer</div>
+        <div class="tl-summary">Authored comprehensive technical documentation and system architecture diagrams. Leveraged strong analytical skills to debug and resolve critical production issues in healthcare technology systems.</div>
+        <div class="tl-toggle"><span>Details</span><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="tl-detail">
+          <ul class="tl-detail-inner">
+            <li>Authored comprehensive technical documentation and system architecture diagrams to facilitate smooth knowledge transfer and team alignment</li>
+            <li>Leveraged strong analytical skills to debug and resolve critical production issues, effectively reducing system downtime and improving reliability</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Square Vision -->
+    <div class="tl-item reveal">
+      <div class="tl-meta">
+        <div class="tl-date">Mar 2018 — Apr 2021</div>
+        <div class="tl-company">Square Vision Tech</div>
+      </div>
+      <div class="tl-card" onclick="toggleDetail(this)">
+        <div class="tl-role">Software Engineer</div>
+        <div class="tl-summary">Built and styled dynamic, cross-browser compatible web pages from the ground up using HTML, CSS, and Bootstrap. Managed responsibilities across the entire SDLC, from initial requirement gathering to final deployment.</div>
+        <div class="tl-toggle"><span>Details</span><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+        <div class="tl-detail">
+          <ul class="tl-detail-inner">
+            <li>Built and styled dynamic, cross-browser compatible web pages from the ground up using HTML, CSS, and Bootstrap</li>
+            <li>Managed responsibilities across the entire Software Development Life Cycle (SDLC), from initial requirement gathering to final deployment</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ====== PROJECTS ====== -->
+<section class="section" id="projects">
+<div class="container">
+  <div class="reveal"><p class="section-label">Selected Work</p><h2 class="section-title">Projects</h2></div>
+  <div class="proj-grid">
+
+    <!-- Lifecare Lab Pathology -->
+    <div class="proj-card reveal">
+      <div class="proj-head">
+        <div class="proj-title">Lifecare Lab Pathology</div>
+        <div class="proj-role-badge">Full-Stack Developer</div>
+      </div>
+      <div class="proj-desc">Lifecare Lab Pathology is an enterprise-grade Laboratory Information Management System (LIMS) designed to streamline the lifecycle of patient clinical samples. The platform digitizes laboratory workflows, from order placement and sample tracking to result reporting and data exchange with integrated healthcare systems. By providing intelligent prioritization and clinical decision support, the system assists clinicians in delivering accurate diagnoses and personalized patient treatment plans.</div>
+      <div class="proj-tech">
+        <span>Angular 18</span><span>.NET Core</span><span>Web API 2</span><span>Entity Framework</span><span>JavaScript</span><span>jQuery</span><span>Ajax</span><span>HTML5</span><span>CSS3</span><span>Bootstrap</span><span>SQL Server</span>
+      </div>
+      <div class="proj-resp-title">Roles & Responsibilities</div>
+      <ul class="proj-resp">
+        <li>Engineered modular, reusable front-end components and dynamic services using the Angular 18 framework to enhance application scalability</li>
+        <li>Served as the primary UI/UX Developer, focusing on creating intuitive, responsive, and user-centric interfaces to improve laboratory workflow efficiency</li>
+        <li>Architected database schemas and optimized data retrieval by authoring complex SQL Stored Procedures, Functions, and Views, significantly improving system performance</li>
+        <li>Collaborated directly with Product Owners to gather business requirements and translate them into detailed technical design documentation</li>
+        <li>Conducted rigorous Peer Reviews and Code Reviews for both internal and parallel teams to ensure code consistency and adherence to best practices</li>
+        <li>Facilitated key Agile Ceremonies, including sprint pre-planning, estimation sessions, and retrospectives, to ensure iterative project success</li>
+        <li>Analyzed complex business logic and client-specific requirements to design and implement high-impact User Stories</li>
+        <li>Utilized Azure DevOps Boards for meticulous project management, task tracking, and defect lifecycle management</li>
+        <li>Managed version control and collaboration by maintaining feature branches and executing merge strategies in Git</li>
+        <li>Actively participated in Daily Scrum meetings, providing technical updates and identifying potential roadblocks to maintain project momentum</li>
+      </ul>
+    </div>
+
+    <!-- Contract Management -->
+    <div class="proj-card reveal">
+      <div class="proj-head">
+        <div class="proj-title">Contract Management</div>
+        <div class="proj-role-badge">Software Developer</div>
+      </div>
+      <div class="proj-desc">Contract Management is a mission-critical component of the Revenue Cycle Management (RCM) ecosystem, providing a sophisticated web-based solution for healthcare physician groups and hospitals. The platform automates the calculation of expected reimbursements, enabling facilities to recover lost revenue by identifying payer underpayments. By centralizing the billing follow-up process and providing robust negotiation tools, the system streamlines the financial flow between payers, patients, and providers through a unified, end-to-end analytics and monitoring dashboard.</div>
+      <div class="proj-tech">
+        <span>C#</span><span>.NET Core</span><span>Web API 2</span><span>Entity Framework</span><span>JavaScript</span><span>jQuery</span><span>Ajax</span><span>HTML5</span><span>CSS3</span><span>Bootstrap</span><span>SQL Server 2017</span>
+      </div>
+      <div class="proj-resp-title">Roles & Responsibilities</div>
+      <ul class="proj-resp">
+        <li>Developed and maintained core application logic using C# and .NET Core, building high-performance Web APIs to handle complex financial calculations</li>
+        <li>Architected database schemas and optimized backend efficiency by authoring sophisticated SQL Stored Procedures and Functions for data-heavy reporting</li>
+        <li>Engaged directly with Product Owners to gather requirements, translating business needs into comprehensive technical design specifications</li>
+        <li>Enforced high code quality standards through rigorous Peer Reviews and collaborative code analysis for cross-functional teams</li>
+        <li>Actively steered Agile Scrum ceremonies, including sprint planning, estimation sessions, and retrospectives, to ensure timely feature delivery</li>
+        <li>Analyzed and decomposed complex client requirements into actionable User Stories & development tasks</li>
+        <li>Utilized Azure DevOps Boards for end-to-end project management, issue tracking, and workflow visualization</li>
+        <li>Managed version control and codebase integrity by overseeing Git feature branches and coordinating merge requests</li>
+        <li>Provided daily technical updates during Scrum meetings, identifying dependencies and contributing to strategic problem-solving</li>
+        <li>Conducted detailed effort estimation for project stories to ensure realistic timelines and resource allocation</li>
+      </ul>
+    </div>
+
+    <!-- Aging and Disability -->
+    <div class="proj-card reveal">
+      <div class="proj-head">
+        <div class="proj-title">Aging and Disability</div>
+        <div class="proj-role-badge">Software Developer</div>
+      </div>
+      <div class="proj-desc">Aging and Disability is a dedicated community-care platform designed for citizens aged 65 and older. The application registers users as consumers and orchestrates a coordinated delivery of home-based services by connecting them with providers, agencies, caregivers, and family members to maximize health and wellness outcomes.</div>
+      <div class="proj-tech">
+        <span>C#</span><span>ASP.NET MVC 5</span><span>Web API 2</span><span>Entity Framework</span><span>LINQ</span><span>JavaScript</span><span>jQuery</span><span>Ajax</span><span>HTML5</span><span>CSS3</span><span>Bootstrap</span><span>SQL Server 2017</span>
+      </div>
+      <div class="proj-resp-title">Roles & Responsibilities</div>
+      <ul class="proj-resp">
+        <li>Full-Stack Development: Engineered core features using ASP.NET MVC 5 and Web API 2, ensuring seamless data flow between the consumer interface and backend services</li>
+        <li>Designed relational database schemas and optimized system performance through efficient SQL Stored Procedures, Functions, and LINQ queries</li>
+        <li>Conducted thorough analysis of new project requirements and performed impact assessments to ensure system stability during feature updates</li>
+        <li>Actively participated in all Scrum ceremonies, including user story grooming, sprint planning, and precise effort estimation</li>
+        <li>Worked closely with stakeholders to develop business-critical code, ensuring all deliverables aligned with project milestones and consumer needs</li>
+      </ul>
+    </div>
+
+    <!-- Talent Assessment Platform -->
+    <div class="proj-card reveal">
+      <div class="proj-head">
+        <div class="proj-title">Talent Assessment Platform</div>
+        <div class="proj-role-badge">Software Developer</div>
+      </div>
+      <div class="proj-desc">An enterprise-level solution developed for the Australian education sector to digitize and streamline the university interview process. The platform synchronizes activities between Universities, Training & Placement Officers (TPOs), Students, and Corporate HRs, offering real-time task management and priority-based notifications to ensure a seamless recruitment workflow.</div>
+      <div class="proj-tech">
+        <span>C#</span><span>ASP.NET MVC 5</span><span>Web API 2</span><span>Entity Framework</span><span>LINQ</span><span>JavaScript</span><span>jQuery</span><span>Ajax</span><span>HTML5</span><span>CSS3</span><span>Bootstrap</span><span>SQL Server 2017</span>
+      </div>
+      <div class="proj-resp-title">Roles & Responsibilities</div>
+      <ul class="proj-resp">
+        <li>Developed core modules using ASP.NET MVC 5 and Web API 2, translating business logic into efficient, scalable code</li>
+        <li>Applied strong conceptual knowledge of Database Management, including normalization and schema design, to ensure data integrity</li>
+        <li>Improved system performance by writing and optimizing complex SQL Stored Procedures and Functions</li>
+        <li>Performed deep-dive analysis of new project requirements and conducted impact assessments for requested feature enhancements</li>
+        <li>Actively engaged in all Scrum ceremonies, providing status updates, grooming user stories, and delivering precise effort estimations</li>
+        <li>Handled end-to-end bug fixing and code enhancements to improve the overall stability and user experience of the platform</li>
+      </ul>
+    </div>
+
+    <!-- eHospital Portal -->
+    <div class="proj-card reveal">
+      <div class="proj-head">
+        <div class="proj-title">eHospital Portal</div>
+        <div class="proj-role-badge">Software Developer</div>
+      </div>
+      <div class="proj-desc">eHospital Portal is a comprehensive healthcare management system designed to digitize patient lifecycles and provider interactions. The platform automates patient registration with unique identification, streamlines appointment scheduling based on real-time doctor availability, and features an interactive health portal. The portal allows medical professionals to publish health blogs and tips, facilitating patient engagement through likes, views, and feedback mechanisms.</div>
+      <div class="proj-tech">
+        <span>C#</span><span>ASP.NET MVC 5</span><span>Web API 2</span><span>Entity Framework</span><span>JavaScript</span><span>jQuery</span><span>HTML5</span><span>CSS3</span><span>SQL Server</span>
+      </div>
+      <div class="proj-resp-title">Roles & Responsibilities</div>
+      <ul class="proj-resp">
+        <li>Contributed to both Web Designing and Backend Coding, utilizing ASP.NET MVC 5 and Web API to build a cohesive user experience</li>
+        <li>Developed modular code to handle critical functionalities such as automated patient ID generation and advanced search algorithms for patient status tracking</li>
+        <li>Managed source code integrity by creating and maintaining Git feature branches, ensuring smooth collaboration and deployment workflows</li>
+        <li>Built the frontend logic for the doctor's engagement dashboard, enabling real-time feedback and social interaction tracking for health content</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ====== EDUCATION ====== -->
+<section class="section" style="background:var(--bg2)">
+<div class="container">
+  <div class="reveal"><p class="section-label">Background</p><h2 class="section-title">Education</h2></div>
+  <div class="edu-grid reveal">
+    <div class="edu-card">
+      <div class="edu-year">2015</div>
+      <div class="edu-deg">BE Computer Science</div>
+      <div class="edu-school">Shivaji University</div>
+      <div class="edu-pct">60.73%</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">2012</div>
+      <div class="edu-deg">Diploma in Information Technology</div>
+      <div class="edu-school">MSBTE</div>
+      <div class="edu-pct">63.25%</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">2008</div>
+      <div class="edu-deg">SSC</div>
+      <div class="edu-school">Sadhana High School</div>
+      <div class="edu-pct">82.46%</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ====== CONTACT ====== -->
+<section class="section" id="contact">
+<div class="container">
+  <div class="reveal"><p class="section-label">Let's Connect</p><h2 class="section-title">Get in Touch</h2></div>
+  <div class="contact-wrap">
+    <div class="contact-info reveal">
+      <h3>Have a project in mind?</h3>
+      <p>I'm always open to discussing new opportunities, interesting projects, or just having a conversation about technology and software architecture. Reach out through any of these channels.</p>
+      <a href="mailto:patiltejendra77@gmail.com" class="contact-link">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        patiltejendra77@gmail.com
+      </a>
+      <a href="tel:+917378771177" class="contact-link">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        +91 73787 71177
+      </a>
+      <a href="https://www.linkedin.com/in/tejendra-patil" target="_blank" rel="noopener" class="contact-link">
+        <svg fill="currentColor" viewBox="0 0 24 24" width="18" height="18"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        linkedin.com/in/tejendra-patil
+      </a>
+      <div class="contact-link" style="cursor:default">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Wakad, Pune — 411057
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" placeholder="Your name"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="you@company.com"/>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" placeholder="Project discussion, opportunity, etc."/>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea rows="5" placeholder="Tell me about what you have in mind..."></textarea>
+      </div>
+      <button class="form-submit">Send Message</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>Tejendra Patil — Senior Software Engineer &nbsp;·&nbsp; Pune, India</p>
+</footer>
+
+<script>
+/* ---- Theme ---- */
+const html = document.documentElement;
+const btn = document.getElementById('themeBtn');
+const sun = btn.querySelector('.sun');
+const moon = btn.querySelector('.moon');
+function setTheme(dark){
+  html.classList.toggle('dark',dark);
+  sun.style.display = dark ? 'none' : 'block';
+  moon.style.display = dark ? 'block' : 'none';
+}
+setTheme(true);
+btn.addEventListener('click',()=>setTheme(!html.classList.contains('dark')));
+btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();btn.click()}});
+
+/* ---- Mobile menu ---- */
+const burger = document.getElementById('burger');
+const mobMenu = document.getElementById('mobMenu');
+burger.addEventListener('click',()=>mobMenu.classList.toggle('open'));
+document.querySelectorAll('.mob-link').forEach(a=>a.addEventListener('click',()=>mobMenu.classList.remove('open')));
+
+/* ---- Navbar scroll ---- */
+const nav = document.getElementById('nav');
+let lastY = 0;
+window.addEventListener('scroll',()=>{
+  const y = window.scrollY;
+  nav.classList.toggle('scrolled', y > 50);
+  nav.style.transform = y > lastY && y > 100 ? 'translateY(-100%)' : 'translateY(0)';
+  lastY = y;
+  // Progress bar
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = max > 0 ? (y/max*100)+'%' : '0';
+});
+
+/* ---- Active link ---- */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+window.addEventListener('scroll',()=>{
+  let cur = '';
+  sections.forEach(s=>{if(window.scrollY >= s.offsetTop - 200) cur = s.id});
+  navLinks.forEach(l=>l.classList.toggle('on', l.getAttribute('href')==='#'+cur));
+});
+
+/* ---- Timeline expand ---- */
+function toggleDetail(card){
+  const d = card.querySelector('.tl-detail');
+  const svg = card.querySelector('.tl-toggle svg');
+  const isOpen = d.classList.contains('open');
+  d.classList.toggle('open');
+  svg.style.transform = isOpen ? 'rotate(0)' : 'rotate(180deg)';
+}
+
+/* ---- GSAP ---- */
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero entrance
+gsap.timeline({delay:.3})
+  .fromTo('.hero-tag',{opacity:0,y:20},{opacity:1,y:0,duration:.6,ease:'power3.out'})
+  .fromTo('.hero h1',{opacity:0,y:30},{opacity:1,y:0,duration:.7,ease:'power3.out'},'-=.3')
+  .fromTo('.hero-desc',{opacity:0,y:20},{opacity:1,y:0,duration:.6,ease:'power3.out'},'-=.35')
+  .fromTo('.hero-ctas',{opacity:0,y:20},{opacity:1,y:0,duration:.6,ease:'power3.out'},'-=.3')
+  .fromTo('.hero-right',{opacity:0,x:40},{opacity:1,x:0,duration:.8,ease:'power3.out'},'-=.5');
+
+// Scroll reveals
+document.querySelectorAll('.reveal').forEach(el=>{
+  gsap.fromTo(el,{opacity:0,y:30},{opacity:1,y:0,duration:.65,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 90%',toggleActions:'play none none none'}
+  });
+});
+
+// Stagger bento cards
+gsap.utils.toArray('.bento-card').forEach((card,i)=>{
+  gsap.fromTo(card,{opacity:0,y:30},{opacity:1,y:0,duration:.6,delay:i*.08,ease:'power3.out',
+    scrollTrigger:{trigger:card,start:'top 90%'}
+  });
+});
+
+// Parallax orbs on mouse
+document.addEventListener('mousemove',e=>{
+  const x = (e.clientX / window.innerWidth - .5) * 2;
+  const y = (e.clientY / window.innerHeight - .5) * 2;
+  gsap.to('.orb-1',{x: x*30, y: y*20, duration:1.5, ease:'power2.out'});
+  gsap.to('.orb-2',{x: x*-20, y: y*-25, duration:1.5, ease:'power2.out'});
+  gsap.to('.orb-3',{x: x*15, y: y*15, duration:1.5, ease:'power2.out'});
+});
+
+// Magnetic buttons
+document.querySelectorAll('.btn-primary,.btn-ghost,.theme-btn,.stat-card').forEach(el=>{
+  el.addEventListener('mousemove',e=>{
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width/2;
+    const y = e.clientY - r.top - r.height/2;
+    gsap.to(el,{x:x*.12,y:y*.12,duration:.3,ease:'power2.out'});
+  });
+  el.addEventListener('mouseleave',()=>gsap.to(el,{x:0,y:0,duration:.4,ease:'elastic.out(1,.4)'}));
+});
+</script>
+</body>
+</html>
